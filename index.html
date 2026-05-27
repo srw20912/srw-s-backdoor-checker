@@ -36,16 +36,12 @@ body{
     0 0 10px rgba(0,255,0,0.05);
 }
 
-/* TOP SECTION */
-
 .top{
     display:flex;
     align-items:center;
     gap:20px;
     margin-bottom:30px;
 }
-
-/* LOGO */
 
 .logo{
     width:110px;
@@ -71,8 +67,6 @@ body{
     margin-top:8px;
     line-height:1.5;
 }
-
-/* UPLOAD AREA */
 
 .upload{
     margin-top:10px;
@@ -126,11 +120,14 @@ input{
     display:none;
 }
 
-/* BUTTON */
+.button-group{
+    display:flex;
+    gap:15px;
+    margin-top:22px;
+}
 
 button{
-    width:100%;
-    margin-top:22px;
+    flex:1;
     padding:15px;
     border:none;
     border-radius:12px;
@@ -147,7 +144,11 @@ button:hover{
     box-shadow:0 0 18px rgba(124,255,0,0.5);
 }
 
-/* RESULT */
+#newFileBtn{
+    display:none;
+    background:#1f1f1f;
+    color:white;
+}
 
 .result{
     margin-top:30px;
@@ -196,8 +197,6 @@ button:hover{
     font-size:13px;
 }
 
-/* MOBILE */
-
 @media(max-width:700px){
 
     .top{
@@ -215,6 +214,10 @@ button:hover{
         width:100%;
         text-align:center;
     }
+
+    .button-group{
+        flex-direction:column;
+    }
 }
 
 </style>
@@ -224,6 +227,12 @@ button:hover{
 <div class="container">
 
     <div class="top">
+
+        <a href="https://discord.gg/YOURINVITE" target="_blank">
+            <img 
+            src="https://drive.google.com/uc?export=view&id=YOUR_FILE_ID" 
+            class="logo">
+        </a>
 
         <div class="title">
             <h1>SRW's Backdoor Checker</h1>
@@ -236,27 +245,35 @@ button:hover{
 
     </div>
 
-    <!-- HORIZONTAL UPLOAD -->
-
     <label class="upload">
 
         <div class="upload-left">
-            <h2>Drop Roblox (RBXL, RBXM or RBXLX) File Here</h2>
-            <p>or click to browse files</p>
+            <h2>Drop RBXL File Here</h2>
+            <p id="fileName">or click to browse files</p>
         </div>
 
         <div class="upload-btn">
             Upload File
         </div>
 
-        <input type="file" id="fileInput" accept=".rbxl,.rbxlx,.txt">
+        <input 
+        type="file" 
+        id="fileInput" 
+        accept=".rbxl,.rbxlx,.txt">
+
     </label>
 
-    <button onclick="scanFile()">
-        Analyze File
-    </button>
+    <div class="button-group">
 
-    <!-- RESULTS -->
+        <button onclick="scanFile()">
+            Analyze File
+        </button>
+
+        <button id="newFileBtn" onclick="resetScanner()">
+            New File
+        </button>
+
+    </div>
 
     <div class="result" id="resultBox">
 
@@ -295,12 +312,23 @@ const patterns = [
 
 ];
 
+document.getElementById("fileInput")
+.addEventListener("change", function(){
+
+    if(this.files.length){
+
+        document.getElementById("fileName")
+        .innerText = this.files[0].name;
+
+        scanFile();
+    }
+});
+
 async function scanFile(){
 
     const input = document.getElementById("fileInput");
 
     if(!input.files.length){
-        alert("Please upload a Roblox file.");
         return;
     }
 
@@ -308,6 +336,7 @@ async function scanFile(){
     const percentText = document.getElementById("percent");
     const label = document.getElementById("label");
     const fill = document.getElementById("fill");
+    const newFileBtn = document.getElementById("newFileBtn");
 
     const file = input.files[0];
     const text = await file.text();
@@ -329,6 +358,7 @@ async function scanFile(){
     }
 
     resultBox.style.display = "block";
+    newFileBtn.style.display = "block";
 
     percentText.innerText = score + "%";
     fill.style.width = score + "%";
@@ -337,18 +367,37 @@ async function scanFile(){
 
         label.innerText = "Low probability of backdoor";
         fill.style.background = "#3DFF5A";
+        percentText.style.color = "#3DFF5A";
 
     } else if(score < 60){
 
         label.innerText = "Moderate probability detected";
         fill.style.background = "#FFD93D";
+        percentText.style.color = "#FFD93D";
 
     } else {
 
         label.innerText = "High probability of backdoor";
         fill.style.background = "#FF3D3D";
+        percentText.style.color = "#FF3D3D";
 
     }
+
+}
+
+function resetScanner(){
+
+    document.getElementById("fileInput").value = "";
+
+    document.getElementById("resultBox")
+    .style.display = "none";
+
+    document.getElementById("newFileBtn")
+    .style.display = "none";
+
+    document.getElementById("fileName")
+    .innerText = "or click to browse files";
+
 }
 
 </script>
